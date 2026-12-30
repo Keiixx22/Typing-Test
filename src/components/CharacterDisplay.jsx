@@ -1,6 +1,17 @@
+import { useLayoutEffect, useRef } from "react";
 import { getCharClass } from "../utils/typingHelpers";
 
 function CharacterDisplay({ characters, typedText }) {
+  const viewport = useRef(null);
+  useLayoutEffect(() => {
+    const container = viewport.current;
+    const cursor = container.querySelector('[aria-current="true"]');
+    if (cursor) {
+      const lineHeight = parseFloat(getComputedStyle(container).lineHeight);
+      container.scrollTop = Math.max(0, cursor.offsetTop - lineHeight);
+    }
+  }, [typedText]);
+
   const words = [];
   let currentWord = [];
 
@@ -17,7 +28,7 @@ function CharacterDisplay({ characters, typedText }) {
   let globalIndex = 0;
 
   return (
-    <div className="max-w-3xl flex flex-wrap leading-relaxed">
+    <div ref={viewport} className="relative w-full max-w-3xl h-[4.875em] overflow-hidden flex flex-wrap content-start leading-relaxed">
       {words.map((word, wordIndex) => {
         const isLastWord = wordIndex === words.length - 1;
 
@@ -29,7 +40,7 @@ function CharacterDisplay({ characters, typedText }) {
               const isCurrent = z === typedText.length;
               return (
                 <span
-                  key={z}
+                  aria-current={isCurrent} key={z}
                   className={`${getCharClass(x, z, typedText)} whitespace-pre ${
                     isCurrent ? "border-l-2 border-yellow-400 animate-pulse" : ""
                   }`}
@@ -46,7 +57,7 @@ function CharacterDisplay({ characters, typedText }) {
                 const isCurrent = z === typedText.length;
                 return (
                   <span
-                    key={`space-${wordIndex}`}
+                    aria-current={isCurrent} key={`space-${wordIndex}`}
                     className={`${getCharClass(" ", z, typedText)} whitespace-pre ${
                       isCurrent ? "border-l-2 border-yellow-400 animate-pulse" : ""
                     }`}
